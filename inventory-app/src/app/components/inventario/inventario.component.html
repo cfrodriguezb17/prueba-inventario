@@ -1,0 +1,43 @@
+<div class="min-h-screen bg-gray-50 p-4 md:p-8">
+  <div class="max-w-2xl mx-auto">
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+      <h1 class="text-xl font-bold text-gray-800">Inventario de Productos</h1>
+      <button
+        (click)="cargarInventario()"
+        [disabled]="loading()"
+        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg text-sm disabled:opacity-50">
+        {{ loading() ? 'Cargando...' : 'Recargar' }}
+      </button>
+    </div>
+
+    @if (error()) {
+      <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 text-sm">
+        {{ error() }}
+      </div>
+    }
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      @for (producto of productos(); track producto.id) {
+        <div class="bg-white rounded-lg shadow-md p-4 border-l-4"
+             [class.border-red-500]="producto.cantidad < 50"
+             [class.border-yellow-500]="producto.cantidad >= 50 && producto.cantidad < 100"
+             [class.border-green-500]="producto.cantidad >= 100">
+          <h3 class="font-semibold text-gray-800 text-sm mb-2">{{ producto.nombre }}</h3>
+          <p class="text-xs text-gray-500 mb-1">ID: {{ producto.id }}</p>
+          <p class="text-lg mb-3" [class]="getStockClass(producto.cantidad)">
+            {{ producto.cantidad }} unidades
+          </p>
+          <button
+            (click)="registrarMovimiento(producto.id)"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2 px-4 rounded-lg transition-colors">
+            Registrar Movimiento
+          </button>
+        </div>
+      } @empty {
+        <div class="col-span-full text-center text-gray-500 py-8">
+          No hay productos en el inventario
+        </div>
+      }
+    </div>
+  </div>
+</div>
